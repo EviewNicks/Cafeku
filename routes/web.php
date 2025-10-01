@@ -11,6 +11,7 @@ use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\MejaController;
+use App\Http\Controllers\ApiDistributionController;
 
 Route::get('/meja', [MejaController::class, 'index'])->name('meja.index');
 
@@ -123,3 +124,9 @@ Route::get('/payments', [PaymentController::class, 'index'])->name('payments.ind
 
 Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
 
+// API Distribution Dashboard Routes
+Route::prefix('api-distribution')->name('api.')->group(function () {
+    Route::get('/', [ApiDistributionController::class, 'index'])->name('index');
+    Route::get('/{kelompok}', [ApiDistributionController::class, 'show'])->name('show')->where('kelompok', '[1-9]|10');
+    Route::post('/{kelompok}/refresh', [ApiDistributionController::class, 'refresh'])->name('refresh')->where('kelompok', '[1-9]|10');
+});

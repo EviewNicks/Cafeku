@@ -108,6 +108,7 @@
             <li><a href="{{ route('meja.index')}}">Meja</a></li>
             <li><a href="{{ route('menu.index')}}">Menu</a></li>
             <li><a href="{{ route('pesanan.index')}}">Pesanan</a></li>
+            <li><a href="{{ route('api.index')}}">API Dashboard</a></li>
         </ul>
         <button class="btn btn-outline-light position-relative" data-bs-toggle="modal" data-bs-target="#cartModal">
             <i class="bi bi-cart"></i> Pesanan

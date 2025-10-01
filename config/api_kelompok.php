@@ -1,0 +1,118 @@
+<?php
+
+return [
+    1 => [
+        'name' => 'Kelompok 1 - Fashion Products',
+        'description' => 'Maguru Public API - Product endpoints untuk rental fashion',
+        'base_url' => 'https://rental-baju.netlify.app',
+        'endpoints' => [
+            'list' => '/api/public/products',
+            'detail' => '/api/public/products/{id}',
+            'search' => '/api/public/products?search={query}',
+            'filter' => '/api/public/products?status={status}'
+        ],
+        'icon' => 'bi-bag-fill',
+        'color' => '#EC4899',
+        'type' => 'products',
+        'status' => 'active'
+    ],
+
+    2 => [
+        'name' => 'Kelompok 2',
+        'description' => 'Coming Soon',
+        'base_url' => '#',
+        'endpoints' => [],
+        'icon' => 'bi-database-fill',
+        'color' => '#3B82F6',
+        'type' => 'generic',
+        'status' => 'pending'
+    ],
+
+    3 => [
+        'name' => 'Kelompok 3',
+        'description' => 'Coming Soon',
+        'base_url' => '#',
+        'endpoints' => [],
+        'icon' => 'bi-server',
+        'color' => '#10B981',
+        'type' => 'generic',
+        'status' => 'pending'
+    ],
+
+    4 => [
+        'name' => 'Kelompok 4',
+        'description' => 'Coming Soon',
+        'base_url' => '#',
+        'endpoints' => [],
+        'icon' => 'bi-grid-fill',
+        'color' => '#F59E0B',
+        'type' => 'generic',
+        'status' => 'pending'
+    ],
+
+    5 => [
+        'name' => 'Kelompok 5',
+        'description' => 'Coming Soon',
+        'base_url' => '#',
+        'endpoints' => [],
+        'icon' => 'bi-cpu-fill',
+        'color' => '#EF4444',
+        'type' => 'generic',
+        'status' => 'pending'
+    ],
+
+    6 => [
+        'name' => 'Kelompok 6',
+        'description' => 'Coming Soon',
+        'base_url' => '#',
+        'endpoints' => [],
+        'icon' => 'bi-clipboard-data',
+        'color' => '#8B5CF6',
+        'type' => 'generic',
+        'status' => 'pending'
+    ],
+
+    7 => [
+        'name' => 'Kelompok 7',
+        'description' => 'Coming Soon',
+        'base_url' => '#',
+        'endpoints' => [],
+        'icon' => 'bi-diagram-3',
+        'color' => '#06B6D4',
+        'type' => 'generic',
+        'status' => 'pending'
+    ],
+
+    8 => [
+        'name' => 'Kelompok 8',
+        'description' => 'Coming Soon',
+        'base_url' => '#',
+        'endpoints' => [],
+        'icon' => 'bi-layers-fill',
+        'color' => '#84CC16',
+        'type' => 'generic',
+        'status' => 'pending'
+    ],
+
+    9 => [
+        'name' => 'Kelompok 9',
+        'description' => 'Coming Soon',
+        'base_url' => '#',
+        'endpoints' => [],
+        'icon' => 'bi-cloud-fill',
+        'color' => '#F97316',
+        'type' => 'generic',
+        'status' => 'pending'
+    ],
+
+    10 => [
+        'name' => 'Kelompok 10',
+        'description' => 'Coming Soon',
+        'base_url' => '#',
+        'endpoints' => [],
+        'icon' => 'bi-star-fill',
+        'color' => '#EC4899',
+        'type' => 'generic',
+        'status' => 'pending'
+    ]
+];

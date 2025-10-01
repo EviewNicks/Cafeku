@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+
+class ApiDistributionService
+{
+    /**
+     * Fetch data dari API kelompok dengan error handling
+     */
+    public function fetchKelompokData(int $kelompok_id, array $params = [])
+    {
+        $config = config("api_kelompok.{$kelompok_id}");
+
+        if (!$config) {
+            return [
+                'status' => 'error',
+                'error' => 'Kelompok tidak ditemukan',
+                'config' => null
+            ];
+        }
+
+        // Check if kelompok is pending
+        if ($config['status'] === 'pending') {
+            return [
+                'status' => 'pending',
+                'error' => null,
+                'config' => $config,
+                'data' => null
+            ];
+        }
+
+        // Cache key untuk data
+        $cacheKey = "api_kelompok_{$kelompok_id}_" . md5(json_encode($params));
+
+        try {
+            // Try cache first (5 minutes TTL)
+            return Cache::remember($cacheKey, 300, function () use ($config, $params) {
+                $url = $config['base_url'] . $config['endpoints']['list'];
+
+                $response = Http::timeout(20)
+                    ->retry(2, 100)
+                    ->get($url, $params);
+
+                if ($response->successful()) {
+                    return [
+                        'status' => 'online',
+                        'data' => $response->json(),
+                        'config' => $config,
+                        'response_time' => $response->transferStats ? $response->transferStats->getTransferTime() : 0
+                    ];
+                } else {
+                    return [
+                        'status' => 'error',
+                        'error' => 'HTTP ' . $response->status() . ': ' . $response->body(),
+                        'config' => $config,
+                        'data' => null
+                    ];
+                }
+            });
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            Log::warning("API Kelompok {$kelompok_id} unreachable", [
+                'url' => $config['base_url'],
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => 'offline',
+                'error' => 'API tidak dapat dijangkau. Silakan cek koneksi atau status server.',
+                'config' => $config,
+                'data' => null
+            ];
+        } catch (\Exception $e) {
+            Log::error("API Kelompok {$kelompok_id} error", [
+                'url' => $config['base_url'],
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => 'error',
+                'error' => $e->getMessage(),
+                'config' => $config,
+                'data' => null
+            ];
+        }
+    }
+
+    /**
+     * Check API health status
+     */
+    public function checkApiStatus(string $base_url): string
+    {
+        // Skip checking for placeholder URLs
+        if ($base_url === '#') {
+            return 'pending';
+        }
+
+        $cacheKey = "api_status_" . md5($base_url);
+
+        return Cache::remember($cacheKey, 60, function () use ($base_url) {
+            try {
+                $response = Http::timeout(5)->get($base_url);
+                return $response->successful() ? 'online' : 'error';
+            } catch (\Exception $e) {
+                return 'offline';
+            }
+        });
+    }
+
+    /**
+     * Get all kelompok with status
+     */
+    public function getAllKelompokWithStatus(): array
+    {
+        $kelompokList = [];
+
+        foreach (config('api_kelompok') as $id => $config) {
+            $kelompokList[] = [
+                'id' => $id,
+                'name' => $config['name'],
+                'description' => $config['description'],
+                'icon' => $config['icon'],
+                'color' => $config['color'],
+                'type' => $config['type'],
+                'status' => $config['status'] === 'active'
+                    ? $this->checkApiStatus($config['base_url'])
+                    : 'pending'
+            ];
+        }
+
+        return $kelompokList;
+    }
+
+    /**
+     * Clear cache untuk kelompok tertentu
+     */
+    public function clearCache(int $kelompok_id): void
+    {
+        Cache::forget("api_kelompok_{$kelompok_id}");
+        Cache::forget("api_status_" . md5(config("api_kelompok.{$kelompok_id}.base_url")));
+    }
+}
