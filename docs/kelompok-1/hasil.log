@@ -1,0 +1,167 @@
+Get All product 200 ok
+{
+    "products": [
+        {
+            "id": "67d31de1-f7a6-4e78-af34-6b2786017bb7",
+            "code": "87Y9",
+            "name": "Baju Pesta Kini",
+            "description": null,
+            "category": {
+                "name": "organic",
+                "color": "#EC4899"
+            },
+            "currentPrice": 50000,
+            "modalAwal": 900000,
+            "imageUrl": "https://pmjxdencfgkbjuyjndbp.supabase.co/storage/v1/object/public/products/products/87Y9/1758935900522.jpg",
+            "status": "AVAILABLE",
+            "sizes": [
+                {
+                    "size": "M",
+                    "ageCategory": "ADULT",
+                    "quantity": 5
+                }
+            ],
+            "isActive": true
+        },
+        {
+            "id": "63956225-c6fc-4872-9a4b-cb17eca3cc74",
+            "code": "ILL8",
+            "name": "Dress Elegant Dark",
+            "description": "Dress merah untuk acara formal",
+            "category": {
+                "name": "Dress",
+                "color": "#FF5733"
+            },
+            "currentPrice": 50000,
+            "modalAwal": 150000,
+            "imageUrl": "https://pmjxdencfgkbjuyjndbp.supabase.co/storage/v1/object/public/products/products/ILL8/1758935848314.jpg",
+            "status": "AVAILABLE",
+            "sizes": [
+                {
+                    "size": "M",
+                    "ageCategory": "ADULT",
+                    "quantity": 3
+                },
+                {
+                    "size": "L",
+                    "ageCategory": "ADULT",
+                    "quantity": 2
+                }
+            ],
+            "isActive": true
+        },
+        {
+            "id": "52d79b29-205c-4862-9064-c145e42d8ec9",
+            "code": "DT89",
+            "name": "Dress Elegant Blue",
+            "description": "Dress merah untuk acara formal",
+            "category": {
+                "name": "Dress",
+                "color": "#FF5733"
+            },
+            "currentPrice": 50000,
+            "modalAwal": 150000,
+            "imageUrl": "https://pmjxdencfgkbjuyjndbp.supabase.co/storage/v1/object/public/products/products/DT89/1758933741724.jpg",
+            "status": "AVAILABLE",
+            "sizes": [
+                {
+                    "size": "M",
+                    "ageCategory": "ADULT",
+                    "quantity": 3
+                },
+                {
+                    "size": "L",
+                    "ageCategory": "ADULT",
+                    "quantity": 2
+                }
+            ],
+            "isActive": true
+        },
+        {
+            "id": "ff218ec8-08f0-4876-afd1-4eacc4d079ff",
+            "code": "DTYU",
+            "name": "Dress Elegant Red",
+            "description": "Dress merah untuk acara formal",
+            "category": {
+                "name": "Dress",
+                "color": "#FF5733"
+            },
+            "color": {
+                "name": "Pink Dusty",
+                "hexCode": "#D4A5A5"
+            },
+            "currentPrice": 50000,
+            "modalAwal": 150000,
+            "imageUrl": "products/image.png",
+            "status": "AVAILABLE",
+            "sizes": [
+                {
+                    "size": "M",
+                    "ageCategory": "ADULT",
+                    "quantity": 3
+                },
+                {
+                    "size": "L",
+                    "ageCategory": "ADULT",
+                    "quantity": 2
+                }
+            ],
+            "isActive": true
+        },
+        {
+            "id": "019fd3f4-f830-4b8d-ba53-27d5645f269c",
+            "code": "OLL1",
+            "name": "Organza Lilac",
+            "description": null,
+            "category": {
+                "name": "Organza",
+                "color": "#F59E0B"
+            },
+            "currentPrice": 75000,
+            "modalAwal": 800000,
+            "imageUrl": "https://pmjxdencfgkbjuyjndbp.supabase.co/storage/v1/object/public/products/products/OLL1/1758767692345.jpg",
+            "status": "AVAILABLE",
+            "sizes": [
+                {
+                    "size": "S",
+                    "ageCategory": "CHILD",
+                    "quantity": 3
+                }
+            ],
+            "isActive": true
+        }
+    ],
+    "pagination": {
+        "page": 1,
+        "limit": 10,
+        "total": 5,
+        "totalPages": 1
+    }
+}
+
+
+
+Get Product detail 200 ok 
+
+{
+    "id": "67d31de1-f7a6-4e78-af34-6b2786017bb7",
+    "code": "87Y9",
+    "name": "Baju Pesta Kini",
+    "description": null,
+    "category": {
+        "name": "organic",
+        "color": "#EC4899"
+    },
+    "currentPrice": 50000,
+    "modalAwal": 900000,
+    "imageUrl": "https://pmjxdencfgkbjuyjndbp.supabase.co/storage/v1/object/public/products/products/87Y9/1758935900522.jpg",
+    "status": "AVAILABLE",
+    "sizes": [
+        {
+            "size": "M",
+            "ageCategory": "ADULT",
+            "quantity": 5
+        }
+    ],
+    "isActive": true
+}
