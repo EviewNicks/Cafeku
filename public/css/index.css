@@ -1,0 +1,76 @@
+body {
+    background-image: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4');
+    background-size: cover; /* Menjamin gambar mencakup seluruh layar */
+    background-position: center; /* Fokus pada bagian tengah gambar */
+    background-repeat: no-repeat; /* Tidak mengulang gambar */
+    margin: 0; /* Hilangkan margin default */
+    padding: 0; /* Hilangkan padding default */
+    overflow-x: hidden; /* Cegah scrolling horizontal */
+    min-height: 100vh; /* Set minimum tinggi halaman ke tinggi viewport */
+    display: flex; /* Untuk membuat tata letak lebih fleksibel */
+    flex-direction: column; /* Atur tata letak vertikal */
+    color: #5a4636;
+    font-family: 'Georgia', serif;
+}
+
+.container {
+    flex: 1; /* Isi ruang kosong yang tersisa di antara header dan footer */
+    max-width: 1200px; /* Tentukan lebar maksimum */
+}
+
+.card {
+    background-color: rgba(255, 248, 240, 0.9); /* Transparansi pada card */
+    border-radius: 12px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    overflow: hidden; /* Pastikan tidak ada elemen yang keluar dari card */
+}
+
+.card-header {
+    background-color: #6f4f37; /* Warna coklat tua */
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+}
+
+.table th, .table td {
+    vertical-align: middle;
+}
+
+.btn-success {
+    background-color: #6f4f37;
+    border: none;
+}
+
+.btn-success:hover {
+    background-color: #5a4023;
+}
+
+.btn-dark, .btn-primary, .btn-danger {
+    transition: transform 0.2s;
+}
+
+.btn-dark:hover, .btn-primary:hover, .btn-danger:hover {
+    transform: scale(1.05);
+}
+
+.btn-primary {
+    background-color: #a57c4b;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #8f6636;
+}
+
+.btn-danger {
+    background-color: #b94a0a;
+    border: none;
+}
+
+.btn-danger:hover {
+    background-color: #9b3e08;
+}
+
+.alert {
+    text-align: center;
+}

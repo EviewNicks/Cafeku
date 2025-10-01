@@ -1,0 +1,48 @@
+body {
+    background-image: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4');
+    background-size: cover;
+    background-position: center;
+    min-height: 100vh;
+    color: #5a4636;
+    font-family: 'Georgia', serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.card {
+    background-color: rgba(255, 248, 240, 0.9); /* Warna dasar dengan transparansi */
+    border-radius: 12px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+.card-header {
+    background-color: #8b5e34;
+    color: #fff;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    font-size: 1.25rem;
+    text-align: center;
+    padding: 15px;
+}
+.btn-primary {
+    background-color: #8b5e34;
+    border: none;
+}
+.btn-primary:hover {
+    background-color: #6e4728;
+}
+.form-control {
+    border: 2px solid #c3b091;
+    transition: border-color 0.3s;
+}
+.form-control:focus {
+    border-color: #8b5e34;
+    box-shadow: 0 0 5px rgba(139, 94, 52, 0.25);
+}
+.btn-warning {
+    color: #fff;
+    background-color: #d1a055;
+    border: none;
+}
+.btn-warning:hover {
+    background-color: #b38232;
+}

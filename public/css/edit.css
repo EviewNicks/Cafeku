@@ -1,0 +1,55 @@
+body {
+    background-image: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #000;
+}
+.container {
+    margin-top: 50px;
+    margin-bottom: 50px;
+}
+.card {
+    border-radius: 15px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    background-color: rgba(255, 255, 255, 0.9); /* Transparansi pada card */
+}
+.card-header {
+    background: linear-gradient(135deg, #a67c52, #8b5e34);
+    color: #fff;
+    text-align: center;
+    font-size: 1.5rem;
+    padding: 20px;
+}
+.form-control {
+    border-radius: 8px;
+    border: 1px solid #c3b091;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+.form-control:focus {
+    border-color: #a67c52;
+    box-shadow: 0 0 5px rgba(166, 124, 82, 0.3);
+}
+.btn-primary {
+    background-color: #a67c52;
+    border: none;
+    border-radius: 8px;
+    transition: background-color 0.3s;
+}
+.btn-primary:hover {
+    background-color: #8b5e34;
+}
+.btn-warning {
+    color: #fff;
+    background-color: #d1a055;
+    border: none;
+    border-radius: 8px;
+}
+.btn-warning:hover {
+    background-color: #b38232;
+}
+.alert {
+    border-radius: 8px;
+}
