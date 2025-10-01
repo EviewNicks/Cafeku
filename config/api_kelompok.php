@@ -29,14 +29,20 @@ return [
     ],
 
     3 => [
-        'name' => 'Kelompok 3',
-        'description' => 'Coming Soon',
-        'base_url' => '#',
-        'endpoints' => [],
-        'icon' => 'bi-server',
+        'name' => 'Kelompok 3 - GadgetHouse',
+        'description' => 'GadgetHouse API - Rekomendasi produk gadget dan elektronik',
+        'base_url' => 'http://www.cvjayatehnik.com',
+        'endpoints' => [
+            'list' => '/api/recomendations.php'
+        ],
+        'icon' => 'bi-laptop',
         'color' => '#10B981',
-        'type' => 'generic',
-        'status' => 'pending'
+        'type' => 'gadgets',
+        'status' => 'active',
+        'auth' => [
+            'type' => 'bearer',
+            'token' => 'Tokengadgethouse'
+        ]
     ],
 
     4 => [

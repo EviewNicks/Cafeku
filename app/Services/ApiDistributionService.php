@@ -49,9 +49,15 @@ class ApiDistributionService
                 $endpoint = $config['endpoints']['list'] ?? $config['endpoints'][array_key_first($config['endpoints'])];
                 $url = $config['base_url'] . $endpoint;
 
-                $response = Http::timeout(20)
-                    ->retry(2, 100)
-                    ->get($url, $params);
+                // Prepare HTTP client
+                $httpClient = Http::timeout(20)->retry(2, 100);
+
+                // Add Bearer token if auth is configured
+                if (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
+                    $httpClient = $httpClient->withToken($config['auth']['token']);
+                }
+
+                $response = $httpClient->get($url, $params);
 
                 if ($response->successful()) {
                     return [
