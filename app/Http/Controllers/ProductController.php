@@ -14,6 +14,9 @@ use Illuminate\Http\Request;
 //import Http Request
 use Illuminate\Http\RedirectResponse;
 
+//import JsonResponse for API support
+use Illuminate\Http\JsonResponse;
+
 //import Facades Storage
 use Illuminate\Support\Facades\Storage;
 
@@ -82,12 +85,20 @@ class ProductController extends Controller
      * show
      *
      * @param  mixed $id
-     * @return View
+     * @return View|JsonResponse
      */
-    public function show(string $id): View
+    public function show(string $id, Request $request): View|JsonResponse
     {
         //get product by ID
         $product = Product::findOrFail($id);
+
+        // Support JSON response untuk API client (Postman, mobile app, etc)
+        if ($request->wantsJson() || $request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'data' => $product
+            ]);
+        }
 
         //render view with product
         return view('products.show', compact('product'));

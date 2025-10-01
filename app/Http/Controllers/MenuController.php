@@ -8,10 +8,19 @@ use Illuminate\Http\Request;
 class MenuController extends Controller
 {
     // Method untuk menampilkan menu
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::all(); 
-        // Pastikan data products dikirim ke view
+        $products = Product::all();
+
+        // Support JSON response untuk API client (Postman, mobile app, etc)
+        if ($request->wantsJson() || $request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'data' => $products
+            ]);
+        }
+
+        // Default: return view untuk web browser
         return view('menu.index', compact('products'));
     }
 
