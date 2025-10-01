@@ -49,9 +49,12 @@ class ApiDistributionController extends Controller
         }
 
         // Tentukan view berdasarkan tipe data
-        $viewName = $result['config']['type'] === 'products'
-            ? 'api-distribution.kelompok1'
-            : 'api-distribution.coming-soon';
+        $viewMap = [
+            'products' => 'api-distribution.kelompok1',
+            'food_beverage' => 'api-distribution.kelompok4',
+        ];
+
+        $viewName = $viewMap[$result['config']['type']] ?? 'api-distribution.coming-soon';
 
         return view($viewName, [
             'kelompok_id' => $kelompok,

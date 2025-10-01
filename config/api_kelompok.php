@@ -40,14 +40,17 @@ return [
     ],
 
     4 => [
-        'name' => 'Kelompok 4',
-        'description' => 'Coming Soon',
-        'base_url' => '#',
-        'endpoints' => [],
-        'icon' => 'bi-grid-fill',
+        'name' => 'Kelompok 4 - Krusit F&B',
+        'description' => 'Food & Beverage API - Makanan dan Minuman endpoints',
+        'base_url' => 'https://projekkelompok4-production.up.railway.app',
+        'endpoints' => [
+            'makanan' => '/api/makanan',
+            'minuman' => '/api/minuman'
+        ],
+        'icon' => 'bi-cup-straw',
         'color' => '#F59E0B',
-        'type' => 'generic',
-        'status' => 'pending'
+        'type' => 'food_beverage',
+        'status' => 'active'
     ],
 
     5 => [

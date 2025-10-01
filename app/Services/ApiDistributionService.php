@@ -38,8 +38,16 @@ class ApiDistributionService
 
         try {
             // Try cache first (5 minutes TTL)
-            return Cache::remember($cacheKey, 300, function () use ($config, $params) {
-                $url = $config['base_url'] . $config['endpoints']['list'];
+            return Cache::remember($cacheKey, 300, function () use ($config, $params, $kelompok_id) {
+                // Handle different endpoint structures
+                if ($config['type'] === 'food_beverage') {
+                    // Fetch both makanan and minuman
+                    return $this->fetchFoodBeverageData($config);
+                }
+
+                // Standard single endpoint
+                $endpoint = $config['endpoints']['list'] ?? $config['endpoints'][array_key_first($config['endpoints'])];
+                $url = $config['base_url'] . $endpoint;
 
                 $response = Http::timeout(20)
                     ->retry(2, 100)
@@ -141,5 +149,51 @@ class ApiDistributionService
     {
         Cache::forget("api_kelompok_{$kelompok_id}");
         Cache::forget("api_status_" . md5(config("api_kelompok.{$kelompok_id}.base_url")));
+    }
+
+    /**
+     * Fetch food and beverage data (makanan + minuman)
+     */
+    protected function fetchFoodBeverageData(array $config): array
+    {
+        $makananUrl = $config['base_url'] . $config['endpoints']['makanan'];
+        $minumanUrl = $config['base_url'] . $config['endpoints']['minuman'];
+
+        try {
+            $makananResponse = Http::timeout(20)->retry(2, 100)->get($makananUrl);
+            $minumanResponse = Http::timeout(20)->retry(2, 100)->get($minumanUrl);
+
+            $makananData = $makananResponse->successful() ? $makananResponse->json() : null;
+            $minumanData = $minumanResponse->successful() ? $minumanResponse->json() : null;
+
+            if ($makananData && $minumanData) {
+                return [
+                    'status' => 'online',
+                    'data' => [
+                        'makanan' => $makananData['data'] ?? $makananData,
+                        'minuman' => $minumanData['data'] ?? $minumanData
+                    ],
+                    'config' => $config,
+                    'response_time' => max(
+                        $makananResponse->transferStats ? $makananResponse->transferStats->getTransferTime() : 0,
+                        $minumanResponse->transferStats ? $minumanResponse->transferStats->getTransferTime() : 0
+                    )
+                ];
+            }
+
+            return [
+                'status' => 'error',
+                'error' => 'Failed to fetch data from one or both endpoints',
+                'config' => $config,
+                'data' => null
+            ];
+        } catch (\Exception $e) {
+            return [
+                'status' => 'error',
+                'error' => $e->getMessage(),
+                'config' => $config,
+                'data' => null
+            ];
+        }
     }
 }
