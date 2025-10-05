@@ -1,3 +1,9 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(timeout:*)",
+      "Bash(curl:*)"
+    ]
+  },
   "outputStyle": "default"
 }

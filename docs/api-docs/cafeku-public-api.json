@@ -11,7 +11,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "https://dodgerblue-monkey-417412.hostingersite.com/",
+      "value": "https://dodgerblue-monkey-417412.hostingersite.com/api",
       "type": "string",
       "description": "Base URL untuk Cafeku API"
     },
@@ -145,6 +145,181 @@
               "path": ["products", "{{product_id}}"]
             },
             "description": "Mengambil detail produk spesifik berdasarkan ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product (POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test response status",
+                  "pm.test(\"Status code is 201 (created)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Test successful creation",
+                  "pm.test(\"Product created successfully\", function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.success).to.be.true;",
+                  "    pm.expect(responseJson).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Cappuccino Test",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Test product created via API",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "35000",
+                  "type": "text"
+                },
+                {
+                  "key": "stock",
+                  "value": "100",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/products",
+              "host": ["{{base_url}}"],
+              "path": ["products"]
+            },
+            "description": "Membuat produk baru dengan data form-data"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test response status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test successful update",
+                  "pm.test(\"Product updated successfully\", function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.success).to.be.true;",
+                  "    pm.expect(responseJson).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "title",
+                  "value": "Cappuccino Updated",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Updated product description via API",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "38000",
+                  "type": "text"
+                },
+                {
+                  "key": "stock",
+                  "value": "85",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/products/{{product_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["products", "{{product_id}}"]
+            },
+            "description": "Update data produk yang sudah ada (tanpa mengubah gambar)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product (DELETE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test response status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test successful deletion",
+                  "pm.test(\"Product deleted successfully\", function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.success).to.be.true;",
+                  "    pm.expect(responseJson).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/{{product_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["products", "{{product_id}}"]
+            },
+            "description": "Menghapus produk dari database"
           },
           "response": []
         }

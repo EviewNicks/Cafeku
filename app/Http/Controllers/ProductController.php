@@ -51,9 +51,9 @@ class ProductController extends Controller
      * store
      *
      * @param  mixed $request
-     * @return RedirectResponse
+     * @return RedirectResponse|JsonResponse
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         //validate form
         $request->validate([
@@ -69,13 +69,22 @@ class ProductController extends Controller
         $image->storeAs('public/products', $image->hashName());
 
         //create product
-        Product::create([
+        $product = Product::create([
             'image'         => $image->hashName(),
             'title'         => $request->title,
             'description'   => $request->description,
             'price'         => $request->price,
             'stock'         => $request->stock
         ]);
+
+        // Support JSON response untuk API client (Postman, mobile app, etc)
+        if ($request->wantsJson() || $request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Data Berhasil Disimpan!',
+                'data' => $product
+            ], 201);
+        }
 
         //redirect to index
         return redirect()->route('products.index')->with(['success' => 'Data Berhasil Disimpan!']);
@@ -124,9 +133,9 @@ class ProductController extends Controller
      *
      * @param  mixed $request
      * @param  mixed $id
-     * @return RedirectResponse
+     * @return RedirectResponse|JsonResponse
      */
-    public function update(Request $request, $id): RedirectResponse
+    public function update(Request $request, $id): RedirectResponse|JsonResponse
     {
         //validate form
         $request->validate([
@@ -170,6 +179,15 @@ class ProductController extends Controller
             ]);
         }
 
+        // Support JSON response untuk API client (Postman, mobile app, etc)
+        if ($request->wantsJson() || $request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Data Berhasil Diubah!',
+                'data' => $product->fresh()
+            ]);
+        }
+
         //redirect to index
         return redirect()->route('products.index')->with(['success' => 'Data Berhasil Diubah!']);
     }
@@ -178,9 +196,9 @@ class ProductController extends Controller
      * destroy
      *
      * @param  mixed $id
-     * @return RedirectResponse
+     * @return RedirectResponse|JsonResponse
      */
-    public function destroy($id): RedirectResponse
+    public function destroy($id, Request $request): RedirectResponse|JsonResponse
     {
         //get product by ID
         $product = Product::findOrFail($id);
@@ -190,6 +208,14 @@ class ProductController extends Controller
 
         //delete product
         $product->delete();
+
+        // Support JSON response untuk API client (Postman, mobile app, etc)
+        if ($request->wantsJson() || $request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Data Berhasil Dihapus!'
+            ]);
+        }
 
         //redirect to index
         return redirect()->route('products.index')->with(['success' => 'Data Berhasil Dihapus!']);

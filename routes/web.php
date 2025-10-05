@@ -88,8 +88,9 @@ Route::delete('/payments/{id}', [PaymentController::class, 'destroy'])->name('pa
 // Route resource untuk tables
 Route::resource('/tables', TableController::class);
 
-// Route resource untuk products
-Route::resource('/products', ProductController::class);
+// Route resource untuk products - DIPINDAHKAN KE routes/api.php
+// Untuk web-based product management, bisa dibuat controller terpisah jika diperlukan
+// Route::resource('/products', ProductController::class);
 
 // Rute untuk menampilkan daftar pengguna
 Route::get('/users', [UserController::class, 'index'])->name('users.index');
