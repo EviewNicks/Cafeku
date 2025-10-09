@@ -8,8 +8,10 @@ return [
         'endpoints' => [
             'list' => '/api/public/products',
             'detail' => '/api/public/products/{id}',
-            'search' => '/api/public/products?search={query}',
-            'filter' => '/api/public/products?status={status}'
+            'create' => '/api/public/products',
+            'update' => '/api/public/products/{id}',
+            'delete' => '/api/public/products/{id}',
+            'categories' => '/api/categories'
         ],
         'icon' => 'bi-bag-fill',
         'color' => '#EC4899',

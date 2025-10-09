@@ -30,14 +30,17 @@ class ApiDistributionController extends Controller
     /**
      * Display data dari kelompok tertentu
      */
-    public function show(int $kelompok)
+    public function show(Request $request, int $kelompok)
     {
         // Validate kelompok ID
         if ($kelompok < 1 || $kelompok > 10) {
             abort(404, 'Kelompok tidak ditemukan');
         }
 
-        $result = $this->apiService->fetchKelompokData($kelompok);
+        // Extract query parameters
+        $params = $request->only(['page', 'limit', 'search', 'status']);
+
+        $result = $this->apiService->fetchKelompokData($kelompok, $params);
 
         // Jika status pending, tampilkan coming soon page
         if ($result['status'] === 'pending') {
@@ -64,7 +67,32 @@ class ApiDistributionController extends Controller
             'error' => $result['error'] ?? null,
             'config' => $result['config'],
             'response_time' => $result['response_time'] ?? null,
-            'pageTitle' => $result['config']['name']
+            'pageTitle' => $result['config']['name'],
+            'params' => $params
+        ]);
+    }
+
+    /**
+     * Display product detail
+     */
+    public function detail(int $kelompok, string $productId)
+    {
+        if ($kelompok < 1 || $kelompok > 10) {
+            abort(404, 'Kelompok tidak ditemukan');
+        }
+
+        $result = $this->apiService->fetchProductDetail($kelompok, $productId);
+
+        if ($result['status'] !== 'online') {
+            return redirect()->route('api.show', $kelompok)
+                ->with('error', $result['error'] ?? 'Product tidak ditemukan');
+        }
+
+        return view('api-distribution.kelompok1-detail', [
+            'kelompok_id' => $kelompok,
+            'product' => $result['data'],
+            'config' => $result['config'],
+            'pageTitle' => $result['data']['name'] ?? 'Product Detail'
         ]);
     }
 
@@ -77,5 +105,66 @@ class ApiDistributionController extends Controller
 
         return redirect()->route('api.show', $kelompok)
             ->with('success', 'Cache berhasil di-refresh');
+    }
+
+    /**
+     * Get categories untuk filter dropdown
+     */
+    public function getCategories(int $kelompok)
+    {
+        $result = $this->apiService->fetchCategories($kelompok);
+        return response()->json($result);
+    }
+
+    /**
+     * Create new product
+     */
+    public function store(Request $request, int $kelompok)
+    {
+        $data = $request->only(['code', 'name', 'description', 'modalAwal', 'currentPrice', 'quantity', 'categoryId', 'sizes']);
+
+        $result = $this->apiService->createProduct($kelompok, $data);
+
+        if ($result['status'] === 'success') {
+            return redirect()->route('api.show', $kelompok)
+                ->with('success', 'Product berhasil ditambahkan');
+        }
+
+        return redirect()->back()
+            ->with('error', $result['error'] ?? 'Gagal menambahkan product');
+    }
+
+    /**
+     * Update existing product
+     */
+    public function update(Request $request, int $kelompok, string $productId)
+    {
+        $data = $request->only(['code', 'name', 'description', 'modalAwal', 'currentPrice', 'quantity', 'categoryId', 'sizes']);
+
+        $result = $this->apiService->updateProduct($kelompok, $productId, $data);
+
+        if ($result['status'] === 'success') {
+            return redirect()->route('api.show', $kelompok)
+                ->with('success', 'Product berhasil diupdate');
+        }
+
+        return redirect()->back()
+            ->with('error', $result['error'] ?? 'Gagal mengupdate product');
+    }
+
+    /**
+     * Delete product
+     */
+    public function destroy(int $kelompok, string $productId)
+    {
+        $result = $this->apiService->deleteProduct($kelompok, $productId);
+
+        if ($result['status'] === 'success') {
+            return redirect()->route('api.show', $kelompok)
+                ->with('success', 'Product berhasil dihapus');
+        }
+
+        return redirect()->back()
+            ->with('error', $result['error'] ?? 'Gagal menghapus product');
     }
 }

@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(timeout:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(php artisan route:list:*)"
     ]
   },
   "outputStyle": "default"

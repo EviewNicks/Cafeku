@@ -149,12 +149,176 @@ class ApiDistributionService
     }
 
     /**
+     * Fetch single product detail by ID
+     */
+    public function fetchProductDetail(int $kelompok_id, string $product_id)
+    {
+        $config = config("api_kelompok.{$kelompok_id}");
+
+        if (!$config || $config['status'] !== 'active') {
+            return [
+                'status' => 'error',
+                'error' => 'Kelompok tidak tersedia',
+                'data' => null
+            ];
+        }
+
+        $cacheKey = "api_product_{$kelompok_id}_{$product_id}";
+
+        try {
+            return Cache::remember($cacheKey, 300, function () use ($config, $product_id) {
+                $endpoint = $config['endpoints']['detail'] ?? "/api/public/products/{id}";
+                $url = $config['base_url'] . str_replace('{id}', $product_id, $endpoint);
+
+                $httpClient = Http::timeout(20)->retry(2, 100);
+
+                if (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
+                    $httpClient = $httpClient->withToken($config['auth']['token']);
+                }
+
+                $response = $httpClient->get($url);
+
+                if ($response->successful()) {
+                    return [
+                        'status' => 'online',
+                        'data' => $response->json(),
+                        'config' => $config
+                    ];
+                } else {
+                    return [
+                        'status' => 'error',
+                        'error' => 'Product not found',
+                        'data' => null
+                    ];
+                }
+            });
+        } catch (\Exception $e) {
+            return [
+                'status' => 'error',
+                'error' => $e->getMessage(),
+                'data' => null
+            ];
+        }
+    }
+
+    /**
      * Clear cache untuk kelompok tertentu
      */
     public function clearCache(int $kelompok_id): void
     {
         Cache::forget("api_kelompok_{$kelompok_id}");
         Cache::forget("api_status_" . md5(config("api_kelompok.{$kelompok_id}.base_url")));
+    }
+
+    /**
+     * Fetch categories dari kelompok API
+     */
+    public function fetchCategories(int $kelompok_id)
+    {
+        $config = config("api_kelompok.{$kelompok_id}");
+
+        if (!$config || $config['status'] !== 'active') {
+            return ['status' => 'error', 'error' => 'Kelompok tidak tersedia', 'data' => null];
+        }
+
+        $cacheKey = "api_categories_{$kelompok_id}";
+
+        try {
+            return Cache::remember($cacheKey, 300, function () use ($config) {
+                $url = $config['base_url'] . $config['endpoints']['categories'];
+                $response = Http::timeout(20)->get($url);
+
+                if ($response->successful()) {
+                    return ['status' => 'online', 'data' => $response->json()];
+                }
+
+                return ['status' => 'error', 'error' => 'Failed to fetch categories', 'data' => null];
+            });
+        } catch (\Exception $e) {
+            return ['status' => 'error', 'error' => $e->getMessage(), 'data' => null];
+        }
+    }
+
+    /**
+     * Create product via API
+     */
+    public function createProduct(int $kelompok_id, array $data)
+    {
+        $config = config("api_kelompok.{$kelompok_id}");
+
+        if (!$config || $config['status'] !== 'active') {
+            return ['status' => 'error', 'error' => 'Kelompok tidak tersedia'];
+        }
+
+        try {
+            $url = $config['base_url'] . $config['endpoints']['create'];
+            $response = Http::timeout(30)->asMultipart()->post($url, $data);
+
+            if ($response->successful()) {
+                $this->clearCache($kelompok_id);
+                return ['status' => 'success', 'data' => $response->json()];
+            }
+
+            return ['status' => 'error', 'error' => $response->body()];
+        } catch (\Exception $e) {
+            return ['status' => 'error', 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Update product via API
+     */
+    public function updateProduct(int $kelompok_id, string $product_id, array $data)
+    {
+        $config = config("api_kelompok.{$kelompok_id}");
+
+        if (!$config || $config['status'] !== 'active') {
+            return ['status' => 'error', 'error' => 'Kelompok tidak tersedia'];
+        }
+
+        try {
+            $endpoint = str_replace('{id}', $product_id, $config['endpoints']['update']);
+            $url = $config['base_url'] . $endpoint;
+            $response = Http::timeout(30)->asMultipart()->put($url, $data);
+
+            if ($response->successful()) {
+                $this->clearCache($kelompok_id);
+                Cache::forget("api_product_{$kelompok_id}_{$product_id}");
+                return ['status' => 'success', 'data' => $response->json()];
+            }
+
+            return ['status' => 'error', 'error' => $response->body()];
+        } catch (\Exception $e) {
+            return ['status' => 'error', 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Delete product via API
+     */
+    public function deleteProduct(int $kelompok_id, string $product_id)
+    {
+        $config = config("api_kelompok.{$kelompok_id}");
+
+        if (!$config || $config['status'] !== 'active') {
+            return ['status' => 'error', 'error' => 'Kelompok tidak tersedia'];
+        }
+
+        try {
+            $endpoint = str_replace('{id}', $product_id, $config['endpoints']['delete']);
+            $url = $config['base_url'] . $endpoint;
+            $response = Http::timeout(20)->delete($url);
+
+            if ($response->successful()) {
+                $this->clearCache($kelompok_id);
+                Cache::forget("api_product_{$kelompok_id}_{$product_id}");
+                return ['status' => 'success', 'message' => 'Product deleted successfully'];
+            }
+
+            return ['status' => 'error', 'error' => $response->body()];
+        } catch (\Exception $e) {
+            return ['status' => 'error', 'error' => $e->getMessage()];
+        }
     }
 
     /**

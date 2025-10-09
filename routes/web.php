@@ -48,7 +48,7 @@ Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard'
 
 // Rute untuk logout
 Route::post('/logout', [UserController::class, 'logout'])->name('logout');
-Route::get('/menu/pembayaran', [PembayaranController::class, 'index'])->name('menu.pembayaran');
+Route::get('/menu/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.menu');
 Route::post('/pembayaran/proses', [PembayaranController::class, 'process'])->name('pembayaran.process');
 // Rute untuk pembayaran (menggunakan grup 'pembayaran')
 Route::prefix('pembayaran')->group(function () {
@@ -97,7 +97,7 @@ Route::get('/users', [UserController::class, 'index'])->name('users.index');
 
 // Rute untuk menampilkan daftar reservasi
 Route::get('/dashboard/reservasi', [ReservasiController::class, 'index'])->name('dashboard.reservasi');
-Route::post('/dashboard/reservasi', [ReservasiController::class, 'store'])->name('reservasi.store');
+Route::post('/dashboard/reservasi', [ReservasiController::class, 'store'])->name('dashboard.reservasi.store');
 
 // Group rute untuk pesanan
 Route::prefix('pesanan')->group(function () {
@@ -129,5 +129,12 @@ Route::post('/payments', [PaymentController::class, 'store'])->name('payments.st
 Route::prefix('api-distribution')->name('api.')->group(function () {
     Route::get('/', [ApiDistributionController::class, 'index'])->name('index');
     Route::get('/{kelompok}', [ApiDistributionController::class, 'show'])->name('show')->where('kelompok', '[1-9]|10');
+    Route::get('/{kelompok}/product/{productId}', [ApiDistributionController::class, 'detail'])->name('detail')->where('kelompok', '[1-9]|10');
     Route::post('/{kelompok}/refresh', [ApiDistributionController::class, 'refresh'])->name('refresh')->where('kelompok', '[1-9]|10');
+
+    // CRUD Routes
+    Route::get('/{kelompok}/categories', [ApiDistributionController::class, 'getCategories'])->name('categories')->where('kelompok', '[1-9]|10');
+    Route::post('/{kelompok}/product', [ApiDistributionController::class, 'store'])->name('product.store')->where('kelompok', '[1-9]|10');
+    Route::put('/{kelompok}/product/{productId}', [ApiDistributionController::class, 'update'])->name('product.update')->where('kelompok', '[1-9]|10');
+    Route::delete('/{kelompok}/product/{productId}', [ApiDistributionController::class, 'destroy'])->name('product.destroy')->where('kelompok', '[1-9]|10');
 });
