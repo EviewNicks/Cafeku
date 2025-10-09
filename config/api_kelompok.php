@@ -20,14 +20,20 @@ return [
     ],
 
     2 => [
-        'name' => 'Kelompok 2',
-        'description' => 'Coming Soon',
-        'base_url' => '#',
-        'endpoints' => [],
-        'icon' => 'bi-database-fill',
+        'name' => 'Kelompok 2 - Tripnesia',
+        'description' => 'Tripnesia API - Travel booking system (flight, hotel, tour)',
+        'base_url' => 'https://tripnesia-vm51.vercel.app',
+        'endpoints' => [
+            'list' => '/api/bookings?action=list',
+            'detail' => '/api/bookings?action=detail&id={id}',
+            'create' => '/api/bookings?action=create',
+            'update' => '/api/bookings?action=update&id={id}',
+            'delete' => '/api/bookings?action=delete&id={id}'
+        ],
+        'icon' => 'bi-airplane-fill',
         'color' => '#3B82F6',
-        'type' => 'generic',
-        'status' => 'pending'
+        'type' => 'bookings',
+        'status' => 'active'
     ],
 
     3 => [

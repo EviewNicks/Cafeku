@@ -54,6 +54,7 @@ class ApiDistributionController extends Controller
         // Tentukan view berdasarkan tipe data
         $viewMap = [
             'products' => 'api-distribution.kelompok1',
+            'bookings' => 'api-distribution.kelompok2',
             'gadgets' => 'api-distribution.kelompok3',
             'food_beverage' => 'api-distribution.kelompok4',
         ];
