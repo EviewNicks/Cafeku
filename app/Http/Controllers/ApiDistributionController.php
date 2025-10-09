@@ -57,6 +57,7 @@ class ApiDistributionController extends Controller
             'bookings' => 'api-distribution.kelompok2',
             'gadgets' => 'api-distribution.kelompok3',
             'food_beverage' => 'api-distribution.kelompok4',
+            'reservasi' => 'api-distribution.kelompok6',
         ];
 
         $viewName = $viewMap[$result['config']['type']] ?? 'api-distribution.coming-soon';
@@ -122,17 +123,22 @@ class ApiDistributionController extends Controller
      */
     public function store(Request $request, int $kelompok)
     {
-        $data = $request->only(['code', 'name', 'description', 'modalAwal', 'currentPrice', 'quantity', 'categoryId', 'sizes']);
+        // Kelompok 6 (reservasi) uses different field names
+        if ($kelompok === 6) {
+            $data = $request->only(['nama', 'email', 'telepon', 'tanggal', 'jam', 'jumlah_orang', 'catatan']);
+        } else {
+            $data = $request->only(['code', 'name', 'description', 'modalAwal', 'currentPrice', 'quantity', 'categoryId', 'sizes']);
+        }
 
         $result = $this->apiService->createProduct($kelompok, $data);
 
         if ($result['status'] === 'success') {
-            return redirect()->route('api.show', $kelompok)
-                ->with('success', 'Product berhasil ditambahkan');
+            $message = $kelompok === 6 ? 'Reservasi berhasil ditambahkan' : 'Product berhasil ditambahkan';
+            return redirect()->route('api.show', $kelompok)->with('success', $message);
         }
 
         return redirect()->back()
-            ->with('error', $result['error'] ?? 'Gagal menambahkan product');
+            ->with('error', $result['error'] ?? 'Gagal menambahkan data');
     }
 
     /**
@@ -140,17 +146,22 @@ class ApiDistributionController extends Controller
      */
     public function update(Request $request, int $kelompok, string $productId)
     {
-        $data = $request->only(['code', 'name', 'description', 'modalAwal', 'currentPrice', 'quantity', 'categoryId', 'sizes']);
+        // Kelompok 6 (reservasi) uses different field names
+        if ($kelompok === 6) {
+            $data = $request->only(['nama', 'email', 'telepon', 'tanggal', 'jam', 'jumlah_orang', 'catatan']);
+        } else {
+            $data = $request->only(['code', 'name', 'description', 'modalAwal', 'currentPrice', 'quantity', 'categoryId', 'sizes']);
+        }
 
         $result = $this->apiService->updateProduct($kelompok, $productId, $data);
 
         if ($result['status'] === 'success') {
-            return redirect()->route('api.show', $kelompok)
-                ->with('success', 'Product berhasil diupdate');
+            $message = $kelompok === 6 ? 'Reservasi berhasil diupdate' : 'Product berhasil diupdate';
+            return redirect()->route('api.show', $kelompok)->with('success', $message);
         }
 
         return redirect()->back()
-            ->with('error', $result['error'] ?? 'Gagal mengupdate product');
+            ->with('error', $result['error'] ?? 'Gagal mengupdate data');
     }
 
     /**
@@ -161,11 +172,11 @@ class ApiDistributionController extends Controller
         $result = $this->apiService->deleteProduct($kelompok, $productId);
 
         if ($result['status'] === 'success') {
-            return redirect()->route('api.show', $kelompok)
-                ->with('success', 'Product berhasil dihapus');
+            $message = $kelompok === 6 ? 'Reservasi berhasil dihapus' : 'Product berhasil dihapus';
+            return redirect()->route('api.show', $kelompok)->with('success', $message);
         }
 
         return redirect()->back()
-            ->with('error', $result['error'] ?? 'Gagal menghapus product');
+            ->with('error', $result['error'] ?? 'Gagal menghapus data');
     }
 }

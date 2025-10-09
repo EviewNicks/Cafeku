@@ -79,14 +79,25 @@ return [
     ],
 
     6 => [
-        'name' => 'Kelompok 6',
-        'description' => 'Coming Soon',
-        'base_url' => '#',
-        'endpoints' => [],
-        'icon' => 'bi-clipboard-data',
+        'name' => 'Kelompok 6 - House Cafe',
+        'description' => 'House Cafe Reservasi API - Supabase table reservations system',
+        'base_url' => 'https://rsjauhzcwslcsoktbplq.supabase.co',
+        'endpoints' => [
+            'list' => '/rest/v1/reservasi',
+            'detail' => '/rest/v1/reservasi?id=eq.{id}',
+            'create' => '/rest/v1/reservasi',
+            'update' => '/rest/v1/reservasi?id=eq.{id}',
+            'delete' => '/rest/v1/reservasi?id=eq.{id}'
+        ],
+        'icon' => 'bi-calendar-check',
         'color' => '#8B5CF6',
-        'type' => 'generic',
-        'status' => 'pending'
+        'type' => 'reservasi',
+        'status' => 'active',
+        'auth' => [
+            'type' => 'supabase',
+            'apikey' => 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzamF1aHpjd3NsY3Nva3RicGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkzMjI3NzUsImV4cCI6MjA3NDg5ODc3NX0.EPNgXjJxtKRyPiWVXGm79aWBEV4rQiNolsR7n5sa_p8',
+            'authorization' => 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzamF1aHpjd3NsY3Nva3RicGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkzMjI3NzUsImV4cCI6MjA3NDg5ODc3NX0.EPNgXjJxtKRyPiWVXGm79aWBEV4rQiNolsR7n5sa_p8'
+        ]
     ],
 
     7 => [

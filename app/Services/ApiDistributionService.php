@@ -57,6 +57,14 @@ class ApiDistributionService
                     $httpClient = $httpClient->withToken($config['auth']['token']);
                 }
 
+                // Add Supabase headers if auth type is supabase
+                if (isset($config['auth']) && $config['auth']['type'] === 'supabase') {
+                    $httpClient = $httpClient->withHeaders([
+                        'apikey' => $config['auth']['apikey'],
+                        'Authorization' => $config['auth']['authorization']
+                    ]);
+                }
+
                 $response = $httpClient->get($url, $params);
 
                 if ($response->successful()) {
@@ -252,7 +260,20 @@ class ApiDistributionService
 
         try {
             $url = $config['base_url'] . $config['endpoints']['create'];
-            $response = Http::timeout(30)->asMultipart()->post($url, $data);
+            $httpClient = Http::timeout(30);
+
+            // Supabase requires JSON, not multipart
+            if (isset($config['auth']) && $config['auth']['type'] === 'supabase') {
+                $httpClient = $httpClient->withHeaders([
+                    'apikey' => $config['auth']['apikey'],
+                    'Authorization' => $config['auth']['authorization'],
+                    'Content-Type' => 'application/json',
+                    'Prefer' => 'return=representation'
+                ]);
+                $response = $httpClient->post($url, $data);
+            } else {
+                $response = $httpClient->asMultipart()->post($url, $data);
+            }
 
             if ($response->successful()) {
                 $this->clearCache($kelompok_id);
@@ -279,7 +300,20 @@ class ApiDistributionService
         try {
             $endpoint = str_replace('{id}', $product_id, $config['endpoints']['update']);
             $url = $config['base_url'] . $endpoint;
-            $response = Http::timeout(30)->asMultipart()->put($url, $data);
+            $httpClient = Http::timeout(30);
+
+            // Supabase uses PATCH with JSON
+            if (isset($config['auth']) && $config['auth']['type'] === 'supabase') {
+                $httpClient = $httpClient->withHeaders([
+                    'apikey' => $config['auth']['apikey'],
+                    'Authorization' => $config['auth']['authorization'],
+                    'Content-Type' => 'application/json',
+                    'Prefer' => 'return=representation'
+                ]);
+                $response = $httpClient->patch($url, $data);
+            } else {
+                $response = $httpClient->asMultipart()->put($url, $data);
+            }
 
             if ($response->successful()) {
                 $this->clearCache($kelompok_id);
@@ -307,7 +341,17 @@ class ApiDistributionService
         try {
             $endpoint = str_replace('{id}', $product_id, $config['endpoints']['delete']);
             $url = $config['base_url'] . $endpoint;
-            $response = Http::timeout(20)->delete($url);
+            $httpClient = Http::timeout(20);
+
+            // Supabase DELETE requires headers
+            if (isset($config['auth']) && $config['auth']['type'] === 'supabase') {
+                $httpClient = $httpClient->withHeaders([
+                    'apikey' => $config['auth']['apikey'],
+                    'Authorization' => $config['auth']['authorization']
+                ]);
+            }
+
+            $response = $httpClient->delete($url);
 
             if ($response->successful()) {
                 $this->clearCache($kelompok_id);
