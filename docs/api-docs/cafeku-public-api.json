@@ -11,7 +11,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "https://dodgerblue-monkey-417412.hostingersite.com/api",
+      "value": "https://dodgerblue-monkey-417412.hostingersite.com/",
       "type": "string",
       "description": "Base URL untuk Cafeku API"
     },
@@ -76,11 +76,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/menu",
-              "host": ["{{base_url}}"],
-              "path": ["menu"]
-            },
+            "url": "{{base_url}}/api/menu",
             "description": "Mengambil daftar semua produk menu yang tersedia di kafe"
           },
           "response": []
@@ -139,11 +135,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/products/{{product_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["products", "{{product_id}}"]
-            },
+            "url": "{{base_url}}/api/products/{{product_id}}",
             "description": "Mengambil detail produk spesifik berdasarkan ID"
           },
           "response": []
@@ -209,11 +201,7 @@
                 }
               ]
             },
-            "url": {
-              "raw": "{{base_url}}/products",
-              "host": ["{{base_url}}"],
-              "path": ["products"]
-            },
+            "url": "{{base_url}}/api/products",
             "description": "Membuat produk baru dengan data form-data"
           },
           "response": []
@@ -274,11 +262,7 @@
                 }
               ]
             },
-            "url": {
-              "raw": "{{base_url}}/products/{{product_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["products", "{{product_id}}"]
-            },
+            "url": "{{base_url}}/api/products/{{product_id}}",
             "description": "Update data produk yang sudah ada (tanpa mengubah gambar)"
           },
           "response": []
@@ -314,11 +298,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/products/{{product_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["products", "{{product_id}}"]
-            },
+            "url": "{{base_url}}/api/products/{{product_id}}",
             "description": "Menghapus produk dari database"
           },
           "response": []
