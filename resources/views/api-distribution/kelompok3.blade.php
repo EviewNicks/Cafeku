@@ -8,7 +8,7 @@
             <p class="text-muted mb-0">{{ $config['description'] }}</p>
         </div>
         <div class="d-flex gap-2 align-items-center">
-            @if(isset($response_time) && $response_time)
+            @if(isset($response_time) && $response_time > 0)
             <small class="text-muted">Response: {{ number_format($response_time * 1000, 0) }}ms</small>
             @endif
 
@@ -348,6 +348,65 @@ function validateForm(formData) {
     return errors;
 }
 
+// Initialize product buttons (call this after DOM is ready and data is loaded)
+function initializeProductButtons() {
+    console.log('Initializing product buttons...');
+
+    // Edit Product - Fill form with product data
+    const editButtons = document.querySelectorAll('.edit-product-btn');
+    console.log('Found edit buttons:', editButtons.length);
+
+    editButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            console.log('Edit button clicked');
+            const productId = this.dataset.productId;
+            const productTitle = this.dataset.productTitle;
+            const productPrice = this.dataset.productPrice;
+            const productImg = this.dataset.productImg;
+
+            document.querySelector('#editProductForm input[name="product_id"]').value = productId;
+            document.querySelector('#editProductForm input[name="product_title"]').value = productTitle;
+            document.querySelector('#editProductForm input[name="product_price"]').value = productPrice;
+            document.querySelector('#editProductForm input[name="product_img1"]').value = productImg;
+
+            // Store original product ID for form submission
+            document.getElementById('editProductForm').dataset.originalProductId = productId;
+        });
+    });
+
+    // Delete Product - Show confirmation
+    const deleteButtons = document.querySelectorAll('.delete-product-btn');
+    console.log('Found delete buttons:', deleteButtons.length);
+
+    deleteButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            console.log('Delete button clicked');
+            deleteProductId = this.dataset.productId;
+            document.getElementById('deleteProductName').textContent = this.dataset.productTitle;
+            document.getElementById('deleteProductId').textContent = deleteProductId;
+        });
+    });
+
+    if (editButtons.length === 0 && deleteButtons.length === 0) {
+        console.warn('No product buttons found in DOM');
+        showNotification('Product buttons may not be available. Try refreshing the page.', 'warning');
+    }
+}
+
+// Wait for DOM to be ready
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM Content Loaded');
+
+    // Initialize buttons immediately
+    initializeProductButtons();
+
+    // Also initialize after a short delay to handle async loaded content
+    setTimeout(() => {
+        console.log('Retrying button initialization...');
+        initializeProductButtons();
+    }, 1000);
+});
+
 // Create Product
 document.getElementById('createProductForm').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -397,30 +456,18 @@ document.getElementById('createProductForm').addEventListener('submit', function
     });
 });
 
-// Edit Product - Fill form with product data
-document.querySelectorAll('.edit-product-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-        const productId = this.dataset.productId;
-        const productTitle = this.dataset.productTitle;
-        const productPrice = this.dataset.productPrice;
-        const productImg = this.dataset.productImg;
-
-        document.querySelector('#editProductForm input[name="product_id"]').value = productId;
-        document.querySelector('#editProductForm input[name="product_title"]').value = productTitle;
-        document.querySelector('#editProductForm input[name="product_price"]').value = productPrice;
-        document.querySelector('#editProductForm input[name="product_img1"]').value = productImg;
-
-        // Store original product ID for form submission
-        document.getElementById('editProductForm').dataset.originalProductId = productId;
-    });
-});
-
 // Update Product
 document.getElementById('editProductForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
     const formData = new FormData(this);
     const originalProductId = this.dataset.originalProductId;
+
+    if (!originalProductId) {
+        showNotification('No product selected for editing', 'error');
+        return;
+    }
+
     const errors = validateForm(formData);
 
     if (errors.length > 0) {
@@ -464,21 +511,15 @@ document.getElementById('editProductForm').addEventListener('submit', function(e
     });
 });
 
-// Delete Product - Show confirmation
-let deleteProductId = null;
-document.querySelectorAll('.delete-product-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-        deleteProductId = this.dataset.productId;
-        document.getElementById('deleteProductName').textContent = this.dataset.productTitle;
-        document.getElementById('deleteProductId').textContent = deleteProductId;
-    });
-});
-
 // Delete Product - Confirm deletion
+let deleteProductId = null;
 document.getElementById('deleteProductForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
-    if (!deleteProductId) return;
+    if (!deleteProductId) {
+        showNotification('No product selected for deletion', 'error');
+        return;
+    }
 
     const submitBtn = this.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;

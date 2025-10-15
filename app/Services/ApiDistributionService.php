@@ -83,18 +83,25 @@ class ApiDistributionService
                         $productsData = null;
                     }
 
+                    // Get response time from transfer stats or calculate manually
+                    $responseTime = 0;
+                    if ($response->transferStats) {
+                        $responseTime = $response->transferStats->getTransferTime();
+                    }
+
                     return [
                         'status' => 'online',
                         'data' => $productsData,
                         'config' => $config,
-                        'response_time' => $response->transferStats ? $response->transferStats->getTransferTime() : 0
+                        'response_time' => $responseTime
                     ];
                 } else {
                     return [
                         'status' => 'error',
                         'error' => 'HTTP ' . $response->status() . ': ' . $response->body(),
                         'config' => $config,
-                        'data' => null
+                        'data' => null,
+                        'response_time' => 0
                     ];
                 }
             });
