@@ -33,8 +33,8 @@ class ApiDistributionService
             ];
         }
 
-        // Cache key untuk data
-        $cacheKey = "api_kelompok_{$kelompok_id}_" . md5(json_encode($params));
+        // Cache key untuk data (removed params to prevent conflicts)
+        $cacheKey = "api_kelompok_{$kelompok_id}_clean";
 
         try {
             // Try cache first (5 minutes TTL)
@@ -65,12 +65,27 @@ class ApiDistributionService
                     ]);
                 }
 
-                $response = $httpClient->get($url, $params);
+                $response = $httpClient->get($url);
 
                 if ($response->successful()) {
+                    $responseData = $response->json();
+
+                    // Extract product data from API response
+                    // Handle different response formats
+                    if (isset($responseData['data']) && is_array($responseData['data'])) {
+                        // Standard API response: {status: "success", data: [...]}
+                        $productsData = $responseData['data'];
+                    } elseif (is_array($responseData)) {
+                        // Direct array response
+                        $productsData = $responseData;
+                    } else {
+                        // Unexpected format
+                        $productsData = null;
+                    }
+
                     return [
                         'status' => 'online',
-                        'data' => $response->json(),
+                        'data' => $productsData,
                         'config' => $config,
                         'response_time' => $response->transferStats ? $response->transferStats->getTransferTime() : 0
                     ];
@@ -271,6 +286,9 @@ class ApiDistributionService
                     'Prefer' => 'return=representation'
                 ]);
                 $response = $httpClient->post($url, $data);
+            } elseif (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
+                // Bearer token for kelompok 3
+                $response = $httpClient->withToken($config['auth']['token'])->asFormParams()->post($url, $data);
             } else {
                 $response = $httpClient->asMultipart()->post($url, $data);
             }
@@ -311,6 +329,9 @@ class ApiDistributionService
                     'Prefer' => 'return=representation'
                 ]);
                 $response = $httpClient->patch($url, $data);
+            } elseif (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
+                // Bearer token for kelompok 3 - use PUT method
+                $response = $httpClient->withToken($config['auth']['token'])->asFormParams()->put($url, $data);
             } else {
                 $response = $httpClient->asMultipart()->put($url, $data);
             }
@@ -349,9 +370,12 @@ class ApiDistributionService
                     'apikey' => $config['auth']['apikey'],
                     'Authorization' => $config['auth']['authorization']
                 ]);
+            } elseif (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
+                // Bearer token for kelompok 3 - DELETE with query params
+                $response = $httpClient->withToken($config['auth']['token'])->delete($url);
+            } else {
+                $response = $httpClient->delete($url);
             }
-
-            $response = $httpClient->delete($url);
 
             if ($response->successful()) {
                 $this->clearCache($kelompok_id);

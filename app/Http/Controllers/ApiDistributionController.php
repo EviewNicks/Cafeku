@@ -123,10 +123,19 @@ class ApiDistributionController extends Controller
      */
     public function store(Request $request, int $kelompok)
     {
-        // Kelompok 6 (reservasi) uses different field names
-        if ($kelompok === 6) {
+        // Handle different field structures for each kelompok
+        if ($kelompok === 3) {
+            // Kelompok 3 - GadgetHouse fields
+            $data = $request->only(['product_id', 'product_title', 'product_price', 'product_img1']);
+            // Convert price to integer
+            if (isset($data['product_price'])) {
+                $data['product_price'] = (int)str_replace(['.', ','], '', $data['product_price']);
+            }
+        } elseif ($kelompok === 6) {
+            // Kelompok 6 (reservasi) uses different field names
             $data = $request->only(['nama', 'email', 'telepon', 'tanggal', 'jam', 'jumlah_orang', 'catatan']);
         } else {
+            // Default kelompok 1 and others
             $data = $request->only(['code', 'name', 'description', 'modalAwal', 'currentPrice', 'quantity', 'categoryId', 'sizes']);
         }
 
@@ -146,10 +155,19 @@ class ApiDistributionController extends Controller
      */
     public function update(Request $request, int $kelompok, string $productId)
     {
-        // Kelompok 6 (reservasi) uses different field names
-        if ($kelompok === 6) {
+        // Handle different field structures for each kelompok
+        if ($kelompok === 3) {
+            // Kelompok 3 - GadgetHouse fields
+            $data = $request->only(['product_id', 'product_title', 'product_price', 'product_img1']);
+            // Convert price to integer
+            if (isset($data['product_price'])) {
+                $data['product_price'] = (int)str_replace(['.', ','], '', $data['product_price']);
+            }
+        } elseif ($kelompok === 6) {
+            // Kelompok 6 (reservasi) uses different field names
             $data = $request->only(['nama', 'email', 'telepon', 'tanggal', 'jam', 'jumlah_orang', 'catatan']);
         } else {
+            // Default kelompok 1 and others
             $data = $request->only(['code', 'name', 'description', 'modalAwal', 'currentPrice', 'quantity', 'categoryId', 'sizes']);
         }
 

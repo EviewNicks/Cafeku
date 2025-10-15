@@ -41,7 +41,11 @@ return [
         'description' => 'GadgetHouse API - Rekomendasi produk gadget dan elektronik',
         'base_url' => 'http://www.cvjayatehnik.com',
         'endpoints' => [
-            'list' => '/api/recomendations.php'
+            'list' => '/api/recomendations.php?action=read',
+            'detail' => '/api/recomendations.php?action=read&id={id}',
+            'create' => '/api/recomendations.php?action=create',
+            'update' => '/api/recomendations.php?action=update',
+            'delete' => '/api/recomendations.php?action=delete&id={id}'
         ],
         'icon' => 'bi-laptop',
         'color' => '#10B981',
