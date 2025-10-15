@@ -57,6 +57,7 @@ class ApiDistributionController extends Controller
             'bookings' => 'api-distribution.kelompok2',
             'gadgets' => 'api-distribution.kelompok3',
             'food_beverage' => 'api-distribution.kelompok4',
+            'coffee_shop' => 'api-distribution.kelompok5',
             'reservasi' => 'api-distribution.kelompok6',
         ];
 
@@ -131,6 +132,7 @@ class ApiDistributionController extends Controller
             if (isset($data['product_price'])) {
                 $data['product_price'] = (int)str_replace(['.', ','], '', $data['product_price']);
             }
+            $result = $this->apiService->createProduct($kelompok, $data);
         } elseif ($kelompok === 4) {
             // Kelompok 4 - Food & Beverage fields
             $data = $request->only(['name', 'description', 'price', 'category', 'image']);
@@ -142,15 +144,34 @@ class ApiDistributionController extends Controller
             if (empty($data['category'])) {
                 $data['category'] = 'makanan';
             }
+            $result = $this->apiService->createProduct($kelompok, $data);
+        } elseif ($kelompok === 5) {
+            // Kelompok 5 - Coffee Shop fields
+            $productType = $request->input('product_type', 'kopi'); // kopi or nonkopi
+
+            if ($productType === 'kopi') {
+                $data = $request->only(['name', 'description', 'category', 'price', 'image']);
+                $data['category'] = 'kopi'; // Force category to kopi
+                $result = $this->apiService->createKopi($data);
+            } else {
+                $data = $request->only(['name', 'description', 'category', 'price']);
+                $data['category'] = 'nonkopi'; // Force category to nonkopi
+                $result = $this->apiService->createNonKopi($data);
+            }
+
+            // Convert price to integer for API compatibility
+            if (isset($data['price'])) {
+                $data['price'] = (int)str_replace(['.', ','], '', $data['price']);
+            }
         } elseif ($kelompok === 6) {
             // Kelompok 6 (reservasi) uses different field names
             $data = $request->only(['nama', 'email', 'telepon', 'tanggal', 'jam', 'jumlah_orang', 'catatan']);
+            $result = $this->apiService->createProduct($kelompok, $data);
         } else {
             // Default kelompok 1 and others
             $data = $request->only(['code', 'name', 'description', 'modalAwal', 'currentPrice', 'quantity', 'categoryId', 'sizes']);
+            $result = $this->apiService->createProduct($kelompok, $data);
         }
-
-        $result = $this->apiService->createProduct($kelompok, $data);
 
         if ($result['status'] === 'success') {
             $message = $kelompok === 6 ? 'Reservasi berhasil ditambahkan' : 'Product berhasil ditambahkan';
@@ -174,6 +195,7 @@ class ApiDistributionController extends Controller
             if (isset($data['product_price'])) {
                 $data['product_price'] = (int)str_replace(['.', ','], '', $data['product_price']);
             }
+            $result = $this->apiService->updateProduct($kelompok, $productId, $data);
         } elseif ($kelompok === 4) {
             // Kelompok 4 - Food & Beverage fields
             $data = $request->only(['name', 'description', 'price', 'category', 'image']);
@@ -185,15 +207,34 @@ class ApiDistributionController extends Controller
             if (empty($data['category'])) {
                 $data['category'] = 'makanan'; // Default fallback
             }
+            $result = $this->apiService->updateProduct($kelompok, $productId, $data);
+        } elseif ($kelompok === 5) {
+            // Kelompok 5 - Coffee Shop fields
+            $productType = $request->input('product_type', 'kopi'); // kopi or nonkopi
+
+            if ($productType === 'kopi') {
+                $data = $request->only(['name', 'description', 'category', 'price', 'image']);
+                $data['category'] = 'kopi'; // Force category to kopi
+            } else {
+                $data = $request->only(['name', 'description', 'category', 'price']);
+                $data['category'] = 'nonkopi'; // Force category to nonkopi
+            }
+
+            // Convert price to integer for API compatibility
+            if (isset($data['price'])) {
+                $data['price'] = (int)str_replace(['.', ','], '', $data['price']);
+            }
+
+            $result = $this->apiService->updateKelompok5Product($productId, $data);
         } elseif ($kelompok === 6) {
             // Kelompok 6 (reservasi) uses different field names
             $data = $request->only(['nama', 'email', 'telepon', 'tanggal', 'jam', 'jumlah_orang', 'catatan']);
+            $result = $this->apiService->updateProduct($kelompok, $productId, $data);
         } else {
             // Default kelompok 1 and others
             $data = $request->only(['code', 'name', 'description', 'modalAwal', 'currentPrice', 'quantity', 'categoryId', 'sizes']);
+            $result = $this->apiService->updateProduct($kelompok, $productId, $data);
         }
-
-        $result = $this->apiService->updateProduct($kelompok, $productId, $data);
 
         if ($result['status'] === 'success') {
             $message = $kelompok === 6 ? 'Reservasi berhasil diupdate' : 'Product berhasil diupdate';
@@ -209,7 +250,12 @@ class ApiDistributionController extends Controller
      */
     public function destroy(int $kelompok, string $productId)
     {
-        $result = $this->apiService->deleteProduct($kelompok, $productId);
+        // Handle different delete methods for each kelompok
+        if ($kelompok === 5) {
+            $result = $this->apiService->deleteKelompok5Product($productId);
+        } else {
+            $result = $this->apiService->deleteProduct($kelompok, $productId);
+        }
 
         if ($result['status'] === 'success') {
             $message = $kelompok === 6 ? 'Reservasi berhasil dihapus' : 'Product berhasil dihapus';

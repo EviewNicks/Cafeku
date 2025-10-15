@@ -45,6 +45,11 @@ class ApiDistributionService
                     return $this->fetchFoodBeverageData($config);
                 }
 
+                if ($config['type'] === 'coffee_shop') {
+                    // Fetch both kopi and nonkopi for Kelompok 5
+                    return $this->fetchCoffeeShopData($config);
+                }
+
                 // Standard single endpoint
                 $endpoint = $config['endpoints']['list'] ?? $config['endpoints'][array_key_first($config['endpoints'])];
                 $url = $config['base_url'] . $endpoint;
@@ -565,6 +570,236 @@ class ApiDistributionService
                 'config' => $config,
                 'data' => null
             ];
+        }
+    }
+
+    /**
+     * Fetch coffee shop data (kopi + nonkopi) for Kelompok 5
+     */
+    protected function fetchCoffeeShopData(array $config): array
+    {
+        $kopiUrl = $config['base_url'] . $config['endpoints']['kopi_list'];
+        $nonkopiUrl = $config['base_url'] . $config['endpoints']['nonkopi_list'];
+
+        try {
+            $kopiResponse = Http::timeout(20)->retry(2, 100)->get($kopiUrl);
+            $nonkopiResponse = Http::timeout(20)->retry(2, 100)->get($nonkopiUrl);
+
+            $kopiData = $kopiResponse->successful() ? $kopiResponse->json() : null;
+            $nonkopiData = $nonkopiResponse->successful() ? $nonkopiResponse->json() : null;
+
+            if ($kopiData !== null || $nonkopiData !== null) {
+                return [
+                    'status' => 'online',
+                    'data' => [
+                        'kopi' => $kopiData,
+                        'nonkopi' => $nonkopiData
+                    ],
+                    'config' => $config,
+                    'response_time' => max(
+                        $kopiResponse->transferStats ? $kopiResponse->transferStats->getTransferTime() : 0,
+                        $nonkopiResponse->transferStats ? $nonkopiResponse->transferStats->getTransferTime() : 0
+                    )
+                ];
+            }
+
+            return [
+                'status' => 'error',
+                'error' => 'Failed to fetch data from coffee shop endpoints',
+                'config' => $config,
+                'data' => null
+            ];
+        } catch (\Exception $e) {
+            return [
+                'status' => 'error',
+                'error' => $e->getMessage(),
+                'config' => $config,
+                'data' => null
+            ];
+        }
+    }
+
+    /**
+     * Get kopi data for Kelompok 5
+     */
+    public function getKopiData(): array
+    {
+        $config = config('api_kelompok.5');
+
+        if (!$config || $config['status'] !== 'active') {
+            return ['status' => 'error', 'error' => 'Kelompok 5 tidak tersedia', 'data' => null];
+        }
+
+        $cacheKey = 'kelompok5_kopi_data';
+
+        try {
+            return Cache::remember($cacheKey, 300, function () use ($config) {
+                $url = $config['base_url'] . $config['endpoints']['kopi_list'];
+                $response = Http::timeout(20)->retry(2, 100)->get($url);
+
+                if ($response->successful()) {
+                    return [
+                        'status' => 'online',
+                        'data' => $response->json(),
+                        'config' => $config
+                    ];
+                }
+
+                return ['status' => 'error', 'error' => 'Failed to fetch kopi data', 'data' => null];
+            });
+        } catch (\Exception $e) {
+            return ['status' => 'error', 'error' => $e->getMessage(), 'data' => null];
+        }
+    }
+
+    /**
+     * Create new kopi product for Kelompok 5
+     */
+    public function createKopi(array $data): array
+    {
+        $config = config('api_kelompok.5');
+
+        if (!$config || $config['status'] !== 'active') {
+            return ['status' => 'error', 'error' => 'Kelompok 5 tidak tersedia'];
+        }
+
+        try {
+            $url = $config['base_url'] . $config['endpoints']['kopi_create'];
+
+            $response = Http::timeout(30)
+                ->withHeaders(['Accept' => 'application/json'])
+                ->post($url, $data);
+
+            if ($response->successful()) {
+                $this->clearCache(5);
+                return ['status' => 'success', 'data' => $response->json()];
+            }
+
+            return ['status' => 'error', 'error' => $response->body()];
+        } catch (\Exception $e) {
+            return ['status' => 'error', 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Get nonkopi data for Kelompok 5
+     */
+    public function getNonKopiData(): array
+    {
+        $config = config('api_kelompok.5');
+
+        if (!$config || $config['status'] !== 'active') {
+            return ['status' => 'error', 'error' => 'Kelompok 5 tidak tersedia', 'data' => null];
+        }
+
+        $cacheKey = 'kelompok5_nonkopi_data';
+
+        try {
+            return Cache::remember($cacheKey, 300, function () use ($config) {
+                $url = $config['base_url'] . $config['endpoints']['nonkopi_list'];
+                $response = Http::timeout(20)->retry(2, 100)->get($url);
+
+                if ($response->successful()) {
+                    return [
+                        'status' => 'online',
+                        'data' => $response->json(),
+                        'config' => $config
+                    ];
+                }
+
+                return ['status' => 'error', 'error' => 'Failed to fetch nonkopi data', 'data' => null];
+            });
+        } catch (\Exception $e) {
+            return ['status' => 'error', 'error' => $e->getMessage(), 'data' => null];
+        }
+    }
+
+    /**
+     * Create new nonkopi product for Kelompok 5
+     */
+    public function createNonKopi(array $data): array
+    {
+        $config = config('api_kelompok.5');
+
+        if (!$config || $config['status'] !== 'active') {
+            return ['status' => 'error', 'error' => 'Kelompok 5 tidak tersedia'];
+        }
+
+        try {
+            $url = $config['base_url'] . $config['endpoints']['nonkopi_create'];
+
+            $response = Http::timeout(30)
+                ->withHeaders(['Accept' => 'application/json'])
+                ->post($url, $data);
+
+            if ($response->successful()) {
+                $this->clearCache(5);
+                return ['status' => 'success', 'data' => $response->json()];
+            }
+
+            return ['status' => 'error', 'error' => $response->body()];
+        } catch (\Exception $e) {
+            return ['status' => 'error', 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Update product for Kelompok 5 (uses nonkopi endpoint for all)
+     */
+    public function updateKelompok5Product(string $productId, array $data): array
+    {
+        $config = config('api_kelompok.5');
+
+        if (!$config || $config['status'] !== 'active') {
+            return ['status' => 'error', 'error' => 'Kelompok 5 tidak tersedia'];
+        }
+
+        try {
+            $endpoint = str_replace('{id}', $productId, $config['endpoints']['update']);
+            $url = $config['base_url'] . $endpoint;
+
+            $response = Http::timeout(30)
+                ->withHeaders(['Accept' => 'application/json'])
+                ->put($url, $data);
+
+            if ($response->successful()) {
+                $this->clearCache(5);
+                return ['status' => 'success', 'data' => $response->json()];
+            }
+
+            return ['status' => 'error', 'error' => $response->body()];
+        } catch (\Exception $e) {
+            return ['status' => 'error', 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Delete product for Kelompok 5 (uses nonkopi endpoint for all)
+     */
+    public function deleteKelompok5Product(string $productId): array
+    {
+        $config = config('api_kelompok.5');
+
+        if (!$config || $config['status'] !== 'active') {
+            return ['status' => 'error', 'error' => 'Kelompok 5 tidak tersedia'];
+        }
+
+        try {
+            $endpoint = str_replace('{id}', $productId, $config['endpoints']['delete']);
+            $url = $config['base_url'] . $endpoint;
+
+            $response = Http::timeout(20)
+                ->withHeaders(['Accept' => 'application/json'])
+                ->delete($url);
+
+            if ($response->successful()) {
+                $this->clearCache(5);
+                return ['status' => 'success', 'message' => 'Product deleted successfully'];
+            }
+
+            return ['status' => 'error', 'error' => $response->body()];
+        } catch (\Exception $e) {
+            return ['status' => 'error', 'error' => $e->getMessage()];
         }
     }
 }

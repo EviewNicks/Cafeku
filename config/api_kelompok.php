@@ -86,14 +86,21 @@ return [
     ],
 
     5 => [
-        'name' => 'Kelompok 5',
-        'description' => 'Coming Soon',
-        'base_url' => '#',
-        'endpoints' => [],
+        'name' => 'Kelompok 5 - Coffee Shop',
+        'description' => 'Coffee Shop API - Kopi dan NonKopi products management',
+        'base_url' => 'https://projek5-production.up.railway.app',
+        'endpoints' => [
+            'kopi_list' => '/api/kopi',
+            'kopi_create' => '/api/kopi',
+            'nonkopi_list' => '/api/nonkopi',
+            'nonkopi_create' => '/api/nonkopi',
+            'update' => '/api/nonkopi/{id}', // API uses nonkopi untuk semua updates
+            'delete' => '/api/nonkopi/{id}'  // API uses nonkopi untuk semua deletes
+        ],
         'icon' => 'bi-cpu-fill',
         'color' => '#EF4444',
-        'type' => 'generic',
-        'status' => 'pending'
+        'type' => 'coffee_shop',
+        'status' => 'active'
     ],
 
     6 => [

@@ -1,0 +1,312 @@
+{
+	"info": {
+		"_postman_id": "43e3f768-de5e-44ac-b06d-4646c8f4517d",
+		"name": "projek5_caffeshop",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48555457",
+		"_collection_link": "https://wahidajarrakwahida-5026604.postman.co/workspace/Wahida's-Workspace~d9f3f9d1-5397-487b-8466-c341c2cd98c6/collection/48555457-43e3f768-de5e-44ac-b06d-4646c8f4517d?action=share&source=collection_link&creator=48555457"
+	},
+	"item": [
+		{
+			"name": "caffeshoop/login",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"email\": \"wahida@gmail.com\",\r\n  \"password\": \"12345678\"\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://projek5-production.up.railway.app/api/login",
+					"protocol": "https",
+					"host": [
+						"projek5-production",
+						"up",
+						"railway",
+						"app"
+					],
+					"path": [
+						"api",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Api_Kopi",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"kopi Aren\",\r\n    \"description\": \"Kopi Aren Pas Untuk Menghilangkan Dahaga\",\r\n    \"category\": \"kopi\",\r\n    \"price\": 10000,\r\n    \"image\": \"kopi.jpg\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://projek5-production.up.railway.app/api/kopi",
+					"protocol": "https",
+					"host": [
+						"projek5-production",
+						"up",
+						"railway",
+						"app"
+					],
+					"path": [
+						"api",
+						"kopi"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Api_NoNKopi",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"Teh\",\r\n    \"description\": \"Teh segar\",\r\n    \"category\": \"nonkopi\",\r\n    \"price\": 10000\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://projek5-production.up.railway.app/api/nonkopi",
+					"protocol": "https",
+					"host": [
+						"projek5-production",
+						"up",
+						"railway",
+						"app"
+					],
+					"path": [
+						"api",
+						"nonkopi"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Api_EditKopi",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"Teh\",\r\n    \"description\": \"Teh segar\",\r\n    \"category\": \"nonkopi\",\r\n    \"price\": 10000\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://projek5-production.up.railway.app/api/nonkopi/1",
+					"protocol": "https",
+					"host": [
+						"projek5-production",
+						"up",
+						"railway",
+						"app"
+					],
+					"path": [
+						"api",
+						"nonkopi",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Api_EditNonKopi",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"Teh\",\r\n    \"description\": \"Teh segar\",\r\n    \"category\": \"nonkopi\",\r\n    \"price\": 10000\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://projek5-production.up.railway.app/api/nonkopi/1",
+					"protocol": "https",
+					"host": [
+						"projek5-production",
+						"up",
+						"railway",
+						"app"
+					],
+					"path": [
+						"api",
+						"nonkopi",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Api_DeleteKopi",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"Teh\",\r\n    \"description\": \"Teh segar\",\r\n    \"category\": \"nonkopi\",\r\n    \"price\": 10000\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://projek5-production.up.railway.app/api/nonkopi/1",
+					"protocol": "https",
+					"host": [
+						"projek5-production",
+						"up",
+						"railway",
+						"app"
+					],
+					"path": [
+						"api",
+						"nonkopi",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Api_DeleteNonKopi",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"Teh\",\r\n    \"description\": \"Teh segar\",\r\n    \"category\": \"nonkopi\",\r\n    \"price\": 10000\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://projek5-production.up.railway.app/api/nonkopi/1",
+					"protocol": "https",
+					"host": [
+						"projek5-production",
+						"up",
+						"railway",
+						"app"
+					],
+					"path": [
+						"api",
+						"nonkopi",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Api_kopi",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"kopi Aren\",\r\n    \"description\": \"Kopi Aren Pas Untuk Menghilangkan Dahaga\",\r\n    \"category\": \"kopi\",\r\n    \"price\": 10000,\r\n    \"image\": \"kopi.jpg\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://projek5-production.up.railway.app/api/kopi",
+					"protocol": "https",
+					"host": [
+						"projek5-production",
+						"up",
+						"railway",
+						"app"
+					],
+					"path": [
+						"api",
+						"kopi"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Api_Nonkopi",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"Teh\",\r\n    \"description\": \"Teh segar\",\r\n    \"category\": \"nonkopi\",\r\n    \"price\": 10000\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://projek5-production.up.railway.app/api/nonkopi",
+					"protocol": "https",
+					"host": [
+						"projek5-production",
+						"up",
+						"railway",
+						"app"
+					],
+					"path": [
+						"api",
+						"nonkopi"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
