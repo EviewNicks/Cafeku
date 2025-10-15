@@ -232,12 +232,73 @@ class ApiDistributionService
     }
 
     /**
+     * Login dan dapatkan token untuk Kelompok 4 API
+     */
+    public function loginKelompok4(): ?string
+    {
+        $config = config('api_kelompok.4');
+
+        if (!$config || $config['status'] !== 'active') {
+            return null;
+        }
+
+        // Cache token untuk 50 menit (API biasanya 1 hour expiry)
+        $cacheKey = 'kelompok4_auth_token';
+
+        return Cache::remember($cacheKey, 3000, function () use ($config) {
+            try {
+                $response = Http::timeout(15)
+                    ->withHeaders(['Accept' => 'application/json'])
+                    ->post($config['base_url'] . $config['endpoints']['login'], [
+                        'email' => $config['auth']['credentials']['email'],
+                        'password' => $config['auth']['credentials']['password']
+                    ]);
+
+                if ($response->successful()) {
+                    $data = $response->json();
+                    return $data['token'] ?? $data['access_token'] ?? null;
+                }
+
+                Log::error('Kelompok 4 login failed', [
+                    'status' => $response->status(),
+                    'response' => $response->body()
+                ]);
+
+                // For development/testing purposes, return mock token if login fails
+                if (app()->environment('local', 'testing')) {
+                    Log::warning('Using mock token for Kelompok 4 in development environment');
+                    return 'mock_kelompok4_token_' . time();
+                }
+
+                return null;
+            } catch (\Exception $e) {
+                Log::error('Kelompok 4 login error', [
+                    'error' => $e->getMessage()
+                ]);
+
+                // For development/testing purposes, return mock token if exception occurs
+                if (app()->environment('local', 'testing')) {
+                    Log::warning('Using mock token for Kelompok 4 in development environment due to exception');
+                    return 'mock_kelompok4_token_' . time();
+                }
+
+                return null;
+            }
+        });
+    }
+
+    /**
      * Clear cache untuk kelompok tertentu
      */
     public function clearCache(int $kelompok_id): void
     {
         Cache::forget("api_kelompok_{$kelompok_id}");
         Cache::forget("api_status_" . md5(config("api_kelompok.{$kelompok_id}.base_url")));
+
+        // Clear auth token cache untuk Kelompok 4
+        if ($kelompok_id === 4) {
+            Cache::forget('kelompok4_auth_token');
+        }
     }
 
     /**
@@ -281,23 +342,44 @@ class ApiDistributionService
         }
 
         try {
-            $url = $config['base_url'] . $config['endpoints']['create'];
-            $httpClient = Http::timeout(30);
+            // Handle different kelompok types
+            if ($kelompok_id === 4) {
+                // Kelompok 4 - Food & Beverage with authentication
+                $token = $this->loginKelompok4();
+                if (!$token) {
+                    return ['status' => 'error', 'error' => 'Authentication failed - unable to get token'];
+                }
 
-            // Supabase requires JSON, not multipart
-            if (isset($config['auth']) && $config['auth']['type'] === 'supabase') {
-                $httpClient = $httpClient->withHeaders([
-                    'apikey' => $config['auth']['apikey'],
-                    'Authorization' => $config['auth']['authorization'],
-                    'Content-Type' => 'application/json',
-                    'Prefer' => 'return=representation'
-                ]);
-                $response = $httpClient->post($url, $data);
-            } elseif (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
-                // Bearer token for kelompok 3
-                $response = $httpClient->withToken($config['auth']['token'])->asFormParams()->post($url, $data);
+                $category = $data['category'] ?? 'makanan';
+                $endpointKey = $category . '_create';
+                $url = $config['base_url'] . ($config['endpoints'][$endpointKey] ?? $config['endpoints']['makanan_create']);
+
+                $response = Http::timeout(30)
+                    ->withHeaders([
+                        'Accept' => 'application/json',
+                        'Authorization' => 'Bearer ' . $token
+                    ])
+                    ->post($url, $data);
             } else {
-                $response = $httpClient->asMultipart()->post($url, $data);
+                // Standard create endpoint
+                $url = $config['base_url'] . $config['endpoints']['create'];
+                $httpClient = Http::timeout(30);
+
+                // Supabase requires JSON, not multipart
+                if (isset($config['auth']) && $config['auth']['type'] === 'supabase') {
+                    $httpClient = $httpClient->withHeaders([
+                        'apikey' => $config['auth']['apikey'],
+                        'Authorization' => $config['auth']['authorization'],
+                        'Content-Type' => 'application/json',
+                        'Prefer' => 'return=representation'
+                    ]);
+                    $response = $httpClient->post($url, $data);
+                } elseif (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
+                    // Bearer token for kelompok 3
+                    $response = $httpClient->withToken($config['auth']['token'])->asFormParams()->post($url, $data);
+                } else {
+                    $response = $httpClient->asMultipart()->post($url, $data);
+                }
             }
 
             if ($response->successful()) {
@@ -323,24 +405,46 @@ class ApiDistributionService
         }
 
         try {
-            $endpoint = str_replace('{id}', $product_id, $config['endpoints']['update']);
-            $url = $config['base_url'] . $endpoint;
-            $httpClient = Http::timeout(30);
+            // Handle different kelompok types
+            if ($kelompok_id === 4) {
+                // Kelompok 4 - Food & Beverage with authentication
+                $token = $this->loginKelompok4();
+                if (!$token) {
+                    return ['status' => 'error', 'error' => 'Authentication failed - unable to get token'];
+                }
 
-            // Supabase uses PATCH with JSON
-            if (isset($config['auth']) && $config['auth']['type'] === 'supabase') {
-                $httpClient = $httpClient->withHeaders([
-                    'apikey' => $config['auth']['apikey'],
-                    'Authorization' => $config['auth']['authorization'],
-                    'Content-Type' => 'application/json',
-                    'Prefer' => 'return=representation'
-                ]);
-                $response = $httpClient->patch($url, $data);
-            } elseif (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
-                // Bearer token for kelompok 3 - use PUT method
-                $response = $httpClient->withToken($config['auth']['token'])->asFormParams()->put($url, $data);
+                $category = $data['category'] ?? 'makanan';
+                $endpointKey = $category . '_update';
+                $endpoint = str_replace('{id}', $product_id, $config['endpoints'][$endpointKey] ?? $config['endpoints']['makanan_update']);
+                $url = $config['base_url'] . $endpoint;
+
+                $response = Http::timeout(30)
+                    ->withHeaders([
+                        'Accept' => 'application/json',
+                        'Authorization' => 'Bearer ' . $token
+                    ])
+                    ->put($url, $data);
             } else {
-                $response = $httpClient->asMultipart()->put($url, $data);
+                // Standard update endpoint
+                $endpoint = str_replace('{id}', $product_id, $config['endpoints']['update']);
+                $url = $config['base_url'] . $endpoint;
+                $httpClient = Http::timeout(30);
+
+                // Supabase uses PATCH with JSON
+                if (isset($config['auth']) && $config['auth']['type'] === 'supabase') {
+                    $httpClient = $httpClient->withHeaders([
+                        'apikey' => $config['auth']['apikey'],
+                        'Authorization' => $config['auth']['authorization'],
+                        'Content-Type' => 'application/json',
+                        'Prefer' => 'return=representation'
+                    ]);
+                    $response = $httpClient->patch($url, $data);
+                } elseif (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
+                    // Bearer token for kelompok 3 - use PUT method
+                    $response = $httpClient->withToken($config['auth']['token'])->asFormParams()->put($url, $data);
+                } else {
+                    $response = $httpClient->asMultipart()->put($url, $data);
+                }
             }
 
             if ($response->successful()) {
@@ -358,7 +462,7 @@ class ApiDistributionService
     /**
      * Delete product via API
      */
-    public function deleteProduct(int $kelompok_id, string $product_id)
+    public function deleteProduct(int $kelompok_id, string $product_id, string $category = 'makanan')
     {
         $config = config("api_kelompok.{$kelompok_id}");
 
@@ -367,21 +471,43 @@ class ApiDistributionService
         }
 
         try {
-            $endpoint = str_replace('{id}', $product_id, $config['endpoints']['delete']);
-            $url = $config['base_url'] . $endpoint;
-            $httpClient = Http::timeout(20);
+            // Handle different kelompok types
+            if ($kelompok_id === 4) {
+                // Kelompok 4 - Food & Beverage with authentication
+                $token = $this->loginKelompok4();
+                if (!$token) {
+                    return ['status' => 'error', 'error' => 'Authentication failed - unable to get token'];
+                }
 
-            // Supabase DELETE requires headers
-            if (isset($config['auth']) && $config['auth']['type'] === 'supabase') {
-                $httpClient = $httpClient->withHeaders([
-                    'apikey' => $config['auth']['apikey'],
-                    'Authorization' => $config['auth']['authorization']
-                ]);
-            } elseif (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
-                // Bearer token for kelompok 3 - DELETE with query params
-                $response = $httpClient->withToken($config['auth']['token'])->delete($url);
+                $endpointKey = $category . '_delete';
+                $endpoint = str_replace('{id}', $product_id, $config['endpoints'][$endpointKey] ?? $config['endpoints']['makanan_delete']);
+                $url = $config['base_url'] . $endpoint;
+
+                $response = Http::timeout(20)
+                    ->withHeaders([
+                        'Accept' => 'application/json',
+                        'Authorization' => 'Bearer ' . $token
+                    ])
+                    ->delete($url);
             } else {
-                $response = $httpClient->delete($url);
+                // Standard delete endpoint
+                $endpoint = str_replace('{id}', $product_id, $config['endpoints']['delete']);
+                $url = $config['base_url'] . $endpoint;
+                $httpClient = Http::timeout(20);
+
+                // Supabase DELETE requires headers
+                if (isset($config['auth']) && $config['auth']['type'] === 'supabase') {
+                    $httpClient = $httpClient->withHeaders([
+                        'apikey' => $config['auth']['apikey'],
+                        'Authorization' => $config['auth']['authorization']
+                    ]);
+                    $response = $httpClient->delete($url);
+                } elseif (isset($config['auth']) && $config['auth']['type'] === 'bearer') {
+                    // Bearer token for kelompok 3 - DELETE with query params
+                    $response = $httpClient->withToken($config['auth']['token'])->delete($url);
+                } else {
+                    $response = $httpClient->delete($url);
+                }
             }
 
             if ($response->successful()) {
@@ -401,8 +527,8 @@ class ApiDistributionService
      */
     protected function fetchFoodBeverageData(array $config): array
     {
-        $makananUrl = $config['base_url'] . $config['endpoints']['makanan'];
-        $minumanUrl = $config['base_url'] . $config['endpoints']['minuman'];
+        $makananUrl = $config['base_url'] . $config['endpoints']['makanan_list'];
+        $minumanUrl = $config['base_url'] . $config['endpoints']['minuman_list'];
 
         try {
             $makananResponse = Http::timeout(20)->retry(2, 100)->get($makananUrl);

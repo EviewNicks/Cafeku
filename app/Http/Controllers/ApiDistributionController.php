@@ -131,6 +131,17 @@ class ApiDistributionController extends Controller
             if (isset($data['product_price'])) {
                 $data['product_price'] = (int)str_replace(['.', ','], '', $data['product_price']);
             }
+        } elseif ($kelompok === 4) {
+            // Kelompok 4 - Food & Beverage fields
+            $data = $request->only(['name', 'description', 'price', 'category', 'image']);
+            // Convert price to float for API compatibility
+            if (isset($data['price'])) {
+                $data['price'] = (float)str_replace(['.', ','], '', $data['price']);
+            }
+            // Ensure category is set (default to makanan if not provided)
+            if (empty($data['category'])) {
+                $data['category'] = 'makanan';
+            }
         } elseif ($kelompok === 6) {
             // Kelompok 6 (reservasi) uses different field names
             $data = $request->only(['nama', 'email', 'telepon', 'tanggal', 'jam', 'jumlah_orang', 'catatan']);
@@ -162,6 +173,17 @@ class ApiDistributionController extends Controller
             // Convert price to integer
             if (isset($data['product_price'])) {
                 $data['product_price'] = (int)str_replace(['.', ','], '', $data['product_price']);
+            }
+        } elseif ($kelompok === 4) {
+            // Kelompok 4 - Food & Beverage fields
+            $data = $request->only(['name', 'description', 'price', 'category', 'image']);
+            // Convert price to float for API compatibility
+            if (isset($data['price'])) {
+                $data['price'] = (float)str_replace(['.', ','], '', $data['price']);
+            }
+            // Preserve category if not being updated
+            if (empty($data['category'])) {
+                $data['category'] = 'makanan'; // Default fallback
             }
         } elseif ($kelompok === 6) {
             // Kelompok 6 (reservasi) uses different field names

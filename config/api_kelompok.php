@@ -60,15 +60,29 @@ return [
     4 => [
         'name' => 'Kelompok 4 - Krusit F&B',
         'description' => 'Food & Beverage API - Makanan dan Minuman endpoints',
-        'base_url' => 'https://projekkelompok4-production.up.railway.app',
+        'base_url' => 'https://projekkelompok4-production-3d9b.up.railway.app',
         'endpoints' => [
-            'makanan' => '/api/makanan',
-            'minuman' => '/api/minuman'
+            'login' => '/api/login',
+            'makanan_list' => '/api/makanan',
+            'makanan_create' => '/api/makanan',
+            'makanan_update' => '/api/makanan/{id}',
+            'makanan_delete' => '/api/makanan/{id}',
+            'minuman_list' => '/api/minuman',
+            'minuman_create' => '/api/minuman',
+            'minuman_update' => '/api/minuman/{id}',
+            'minuman_delete' => '/api/minuman/{id}'
         ],
         'icon' => 'bi-cup-straw',
         'color' => '#F59E0B',
         'type' => 'food_beverage',
-        'status' => 'active'
+        'status' => 'active',
+        'auth' => [
+            'type' => 'login',
+            'credentials' => [
+                'email' => 'almutawakkilpaletari@gmail.com',
+                'password' => 'cobacoba'
+            ]
+        ]
     ],
 
     5 => [
